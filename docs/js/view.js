@@ -50,14 +50,17 @@ export class View {
   #message = byId("message");
   #result = byId("result");
   #resultButton = byId("result-button");
+  #summary = byId("summary");
+  #shareButton = byId("share-button");
   #help = byId("help");
   #modeButtons = document.querySelectorAll("[data-mode]");
   #keys = new Map();
   #activeRow = null;
 
-  constructor({ onKey, onContinue, onModeChange }) {
+  constructor({ onKey, onContinue, onShare, onModeChange }) {
     this.#createKeyboard(onKey);
     this.#resultButton.addEventListener("click", onContinue);
+    this.#shareButton.addEventListener("click", onShare);
     for (const button of this.#modeButtons) {
       button.addEventListener("click", () => onModeChange(button.dataset.mode));
     }
@@ -148,9 +151,24 @@ export class View {
   showResult(message, buttonLabel) {
     this.showMessage(message);
     this.#resultButton.textContent = buttonLabel;
+    this.#summary.hidden = true;
+    this.#shareButton.hidden = true;
     this.#keyboard.hidden = true;
     this.#result.hidden = false;
     this.#resultButton.focus();
+  }
+
+  /** Add the daily score and a share button to the result. */
+  showSummary({ medal, solved, total, score }) {
+    this.#summary.textContent = `${medal} ${solved}/${total} puzzles · Score ${score}`;
+    this.#summary.hidden = false;
+    this.#shareButton.textContent = "Share";
+    this.#shareButton.hidden = false;
+    this.#shareButton.focus();
+  }
+
+  showShareFeedback(text) {
+    this.#shareButton.textContent = text;
   }
 
   #createKeyboard(onKey) {

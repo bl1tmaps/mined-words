@@ -1,9 +1,16 @@
 import { Status } from "./game.js";
 import { DailyRun, EndlessRun, dayNumber } from "./runs.js";
+import { ShareOutcome, countOf, formatDailyResult, shareText } from "./share.js";
 import { View } from "./view.js";
 import { loadWords } from "./words.js";
 
 const Mode = Object.freeze({ DAILY: "daily", ENDLESS: "endless" });
+
+const SHARE_FEEDBACK = {
+  [ShareOutcome.SHARED]: "Shared!",
+  [ShareOutcome.COPIED]: "Copied!",
+  [ShareOutcome.FAILED]: "Couldn't share",
+};
 
 class Game {
   #words;
@@ -21,6 +28,7 @@ class Game {
     this.#view = new View({
       onKey: (key) => this.#handleKey(key),
       onContinue: () => this.#continue(),
+      onShare: () => this.#share(),
       onModeChange: (mode) => this.#changeMode(mode),
     });
     this.#changeMode(Mode.DAILY);
@@ -61,12 +69,23 @@ class Game {
     const isWon = round.status === Status.WON;
 
     if (isFinished) {
-      const outcome = isWon ? `Daily puzzle solved in ${stats.guesses} guesses!` : "Boom!";
+      const guesses = countOf(stats.guesses, "guess", "guesses");
+      const outcome = isWon ? `Daily puzzle solved in ${guesses}!` : "Boom!";
       this.#view.showResult(`${outcome} ${answer} New puzzle tomorrow.`, "Play endless");
+      this.#view.showSummary(this.#dailyRun.summary);
     } else if (isWon) {
       this.#view.showResult(`Defused! ${answer}`, "Next level");
     } else {
       this.#view.showResult(`Boom! ${answer}`, "Start again");
+    }
+  }
+
+  async #share() {
+    const { date, summary } = this.#dailyRun;
+    const url = location.origin + location.pathname;
+    const outcome = await shareText(formatDailyResult({ date, summary, url }));
+    if (outcome in SHARE_FEEDBACK) {
+      this.#view.showShareFeedback(SHARE_FEEDBACK[outcome]);
     }
   }
 

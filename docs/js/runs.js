@@ -9,6 +9,7 @@
 
 import { Round, Status, placeMines } from "./game.js";
 import { pickRandom, seededRandom, shuffle } from "./random.js";
+import { summarize } from "./score.js";
 import { loadBestLevel, loadDailyGuesses, saveBestLevel, saveDailyGuesses } from "./storage.js";
 
 const ENDLESS_LEVELS = [
@@ -108,10 +109,19 @@ export class DailyRun {
     return this.#rounds[this.#index];
   }
 
+  /** The puzzle's date, at midnight UTC. */
+  get date() {
+    return new Date(this.day * MS_PER_DAY);
+  }
+
+  get summary() {
+    return summarize(this.#rounds);
+  }
+
   get stats() {
     return {
       level: `${this.#index + 1}/${this.#rounds.length}`,
-      guesses: this.#rounds.reduce((total, round) => total + round.turns.length, 0),
+      guesses: this.summary.guesses,
       best: null,
     };
   }

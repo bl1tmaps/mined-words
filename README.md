@@ -5,7 +5,7 @@ like, but put the right letter on a mine and it explodes, unless you have the
 whole word right.
 
 - **Daily:** three words of 5, 7 and 9 letters, the same for everyone, with one
-  attempt a day.
+  attempt a day. Share your medal and score when you finish.
 - **Endless:** random words that get longer, with more mines, as you level up.
 
 Plain HTML, CSS and JavaScript, with no dependencies or build step.

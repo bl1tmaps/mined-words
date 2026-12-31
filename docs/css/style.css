@@ -349,6 +349,25 @@ main {
 
 .result {
   place-self: start center;
+  text-align: center;
+}
+
+.summary {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.result-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+/* Beside Share, moving on is the secondary choice */
+#share-button:not([hidden]) + .primary-button {
+  background: var(--key);
 }
 
 .primary-button {

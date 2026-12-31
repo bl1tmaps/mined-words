@@ -35,7 +35,11 @@
       <div class="controls">
         <div id="keyboard" class="keyboard"></div>
         <div id="result" class="result" hidden>
-          <button id="result-button" class="primary-button" type="button"></button>
+          <p id="summary" class="summary" hidden></p>
+          <div class="result-buttons">
+            <button id="share-button" class="primary-button" type="button" hidden>Share</button>
+            <button id="result-button" class="primary-button" type="button"></button>
+          </div>
         </div>
       </div>
     </div>
@@ -53,7 +57,9 @@
     <p><strong>Put the right letter on a mine and it explodes</strong>, ending your run. The only
       safe way to do it is to guess the whole word correctly.</p>
     <p><strong>Daily:</strong> three words of 5, 7 and 9 letters, the same for everyone. You get one
-      attempt a day.</p>
+      attempt a day. Solving one, two or three earns 🥉, 🥈 or 🥇.</p>
+    <p><strong>Score:</strong> each solved word earns up to 100 points, less 10 per extra guess, plus
+      5 for every letter of the alphabet you never tried.</p>
     <p><strong>Endless:</strong> random words that get longer, with more mines, as you level up.</p>
     <button id="help-close" class="primary-button" type="button">Got it</button>
   </dialog>
