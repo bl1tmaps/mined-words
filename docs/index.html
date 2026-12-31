@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A word-guessing game with mines.">
+  <title>Mined Words</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <h1><span class="mine" aria-hidden="true"></span>Mined Words</h1>
+    <dl class="stats">
+      <div><dt>Level</dt><dd id="level">1</dd></div>
+      <div><dt>Guesses</dt><dd id="guesses">0</dd></div>
+      <div id="best-stat" hidden><dt>Best level</dt><dd id="best">1</dd></div>
+    </dl>
+    <button id="help-open" class="help-button" type="button" aria-label="How to play">?</button>
+  </header>
+
+  <nav class="modes" aria-label="Game mode">
+    <button class="mode-button" type="button" data-mode="daily" aria-pressed="true">Daily</button>
+    <button class="mode-button" type="button" data-mode="endless" aria-pressed="false">Endless</button>
+  </nav>
+
+  <main>
+    <div class="board-scroller">
+      <div id="board" class="board"></div>
+    </div>
+    <p id="message" class="message" role="status">Loading…</p>
+    <div class="controls">
+      <div id="keyboard" class="keyboard"></div>
+      <div id="result" class="result" hidden>
+        <button id="result-button" class="primary-button" type="button"></button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title" tabindex="-1" autofocus>How to play</h2>
+    <p>Find the hidden word. You have as many guesses as you like.</p>
+    <ul class="legend">
+      <li><span class="swatch" data-mark="correct"></span>Right letter, right place</li>
+      <li><span class="swatch" data-mark="present"></span>Right letter, wrong place</li>
+      <li><span class="swatch" data-mark="absent"></span>No more of this letter in the word</li>
+      <li><span class="swatch mined"><span class="mine"></span></span>Mined place</li>
+    </ul>
+    <p><strong>Put the right letter on a mine and it explodes</strong>, ending your run. The only
+      safe way to do it is to guess the whole word correctly.</p>
+    <p><strong>Daily:</strong> three words of 5, 7 and 9 letters, the same for everyone. You get one
+      attempt a day.</p>
+    <p><strong>Endless:</strong> random words that get longer, with more mines, as you level up.</p>
+    <button id="help-close" class="primary-button" type="button">Got it</button>
+  </dialog>
+</body>
+</html>

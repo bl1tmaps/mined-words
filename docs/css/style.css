@@ -1,0 +1,451 @@
+:root {
+  color-scheme: dark;
+  --background: #171a22;
+  --surface: #242936;
+  --outline: #454d60;
+  --text: #f4f5f8;
+  --muted: #aab1c2;
+  --danger: #d9573f;
+  --correct: #2f8550;
+  --present: #a87412;
+  --absent: #3b4252;
+  --mine: #0b0d12;
+  --key: #697389;
+  --flip-time: 400ms;
+  --flip-stagger: 130ms;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #8ab4ff;
+  outline-offset: 2px;
+}
+
+/* Shared colours for marked tiles, keys and the help legend */
+
+[data-mark="correct"] { --mark: var(--correct); }
+[data-mark="present"] { --mark: var(--present); }
+[data-mark="absent"] { --mark: var(--absent); }
+
+/* Header */
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--outline);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+  font-size: 1.25rem;
+}
+
+h1 .mine {
+  --mine-size: 1.6rem;
+  --mine: var(--danger);
+}
+
+.stats {
+  display: flex;
+  gap: 1rem;
+  text-align: center;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.stats dd {
+  font-weight: 700;
+}
+
+.help-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+/* Game mode switch */
+
+.modes {
+  display: flex;
+  align-self: center;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: var(--surface);
+}
+
+.mode-button {
+  padding: 0.35rem 1.25rem;
+  border-radius: 2rem;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mode-button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--background);
+}
+
+/* Mine: two crossed pairs of spikes under a round body */
+
+.mine {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--mine-size);
+  height: var(--mine-size);
+}
+
+.mine,
+.mine::before {
+  background:
+    linear-gradient(var(--mine) 0 0) center / 100% 14% no-repeat,
+    linear-gradient(var(--mine) 0 0) center / 14% 100% no-repeat;
+}
+
+.mine::before,
+.mine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.mine::before {
+  transform: rotate(45deg);
+}
+
+.mine::after {
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fff 0 12%, var(--mine) 16%);
+}
+
+/* Board */
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.board-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.board {
+  --gap: 0.35rem;
+  --tile-size: min(3.75rem, calc((100vw - 1.5rem) / var(--length, 5) - var(--gap)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding: 1rem 0.5rem;
+}
+
+.row {
+  display: flex;
+  gap: var(--gap);
+  scroll-margin: 1rem;
+}
+
+.tile {
+  --tile-background: var(--surface);
+  --tile-border: var(--outline);
+  --mine-size: calc(var(--tile-size) * 0.6);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border: 2px solid var(--tile-border);
+  border-radius: 0.4rem;
+  background: var(--tile-background);
+  font-size: calc(var(--tile-size) * 0.55);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.tile > * {
+  grid-area: 1 / 1;
+}
+
+.tile.mined {
+  --tile-background: #8a4034;
+  --tile-border: var(--danger);
+}
+
+.tile .mine {
+  transition: transform 120ms;
+}
+
+/* Tuck the mine into the corner to make room for a letter */
+.tile.filled .mine {
+  transform: translate(58%, -58%) scale(0.5);
+}
+
+.tile[data-mark] {
+  border-color: var(--mark);
+  background: var(--mark);
+  animation: flip var(--flip-time) calc(var(--position) * var(--flip-stagger)) backwards;
+}
+
+.tile.mined[data-mark] {
+  border-color: var(--danger);
+}
+
+.tile.exploded {
+  z-index: 1;
+  border-color: #ffd34d;
+  background: var(--danger);
+  animation: none;
+}
+
+.tile.exploded .mine {
+  visibility: hidden;
+}
+
+/* Fireball, then a ring of sparks */
+.tile.exploded::before,
+.tile.exploded::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tile.exploded::before {
+  inset: 0;
+  background: radial-gradient(circle, #fff 0 12%, #ffd34d 30%, #ff7a2f 52%, transparent 70%);
+  animation: fireball 700ms ease-out;
+}
+
+.tile.exploded::after {
+  --reach: calc(var(--tile-size) * 0.8);
+  --diagonal: calc(var(--tile-size) * 0.57);
+  width: 0.5rem;
+  height: 0.5rem;
+  color: #ffb13d;
+  box-shadow:
+    0 calc(-1 * var(--reach)),
+    var(--diagonal) calc(-1 * var(--diagonal)),
+    var(--reach) 0,
+    var(--diagonal) var(--diagonal),
+    0 var(--reach),
+    calc(-1 * var(--diagonal)) var(--diagonal),
+    calc(-1 * var(--reach)) 0,
+    calc(-1 * var(--diagonal)) calc(-1 * var(--diagonal));
+  animation: sparks 800ms ease-out;
+}
+
+/* Turns from earlier appear already turned over */
+.row.settled .tile,
+.row.settled .tile::before,
+.row.settled .tile::after {
+  animation: none;
+}
+
+.board.shaken { animation: shake 500ms; }
+.row.rejected { animation: shake 300ms; }
+
+/* Message and controls */
+
+.message {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.controls {
+  display: grid;
+  min-height: 11.5rem;
+  padding: 0 0.4rem 0.75rem;
+}
+
+.keyboard {
+  display: grid;
+  gap: 0.4rem;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+}
+
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.key {
+  flex: 0 1 3rem;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0.35rem;
+  background: var(--mark, var(--key));
+  font-weight: 700;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+.key.wide {
+  flex-basis: 4.6rem;
+  font-size: 0.8rem;
+}
+
+.key[data-mark="absent"] {
+  color: var(--muted);
+}
+
+.result {
+  place-self: start center;
+}
+
+.primary-button {
+  padding: 0.8rem 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--correct);
+  font-weight: 700;
+}
+
+/* Help */
+
+dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+/* Focused on opening so the text is read from the top */
+dialog h2:focus {
+  outline: none;
+}
+
+dialog > * + * {
+  margin-top: 0.9rem;
+}
+
+.legend {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.swatch {
+  --mine-size: 1.3rem;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.3rem;
+  background: var(--mark, #8a4034);
+}
+
+/* Animation */
+
+@keyframes flip {
+  0% {
+    border-color: var(--tile-border);
+    background: var(--tile-background);
+  }
+  50% {
+    border-color: var(--tile-border);
+    background: var(--tile-background);
+    transform: rotateX(90deg);
+  }
+  51% {
+    border-color: var(--mark);
+    background: var(--mark);
+    transform: rotateX(90deg);
+  }
+}
+
+@keyframes fireball {
+  from { opacity: 1; transform: scale(0.3); }
+  50% { opacity: 1; }
+  to { opacity: 0; transform: scale(4); }
+}
+
+@keyframes sparks {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(2.6) rotate(20deg); }
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-0.5rem); }
+  40%, 80% { transform: translateX(0.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 30rem) {
+  header { gap: 0.6rem; padding: 0.5rem; }
+  h1 { font-size: 1rem; }
+  h1 .mine { display: none; }
+  .stats { gap: 0.6rem; }
+  .key.wide { font-size: 0.65rem; }
+}

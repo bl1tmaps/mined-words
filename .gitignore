@@ -1,0 +1,5 @@
+# Downloaded word sources and default script output
+/.cache/
+/words.txt
+
+__pycache__/
