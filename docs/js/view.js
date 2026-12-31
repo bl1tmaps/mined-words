@@ -57,7 +57,7 @@ export class View {
   #keys = new Map();
   #activeRow = null;
 
-  constructor({ onKey, onContinue, onShare, onModeChange }) {
+  constructor({ onKey, onContinue, onShare, onModeChange, onReturn }) {
     this.#createKeyboard(onKey);
     this.#resultButton.addEventListener("click", onContinue);
     this.#shareButton.addEventListener("click", onShare);
@@ -67,6 +67,12 @@ export class View {
     byId("help-open").addEventListener("click", () => this.#help.showModal());
     byId("help-close").addEventListener("click", () => this.#help.close());
     document.addEventListener("keydown", (event) => this.#handleKeydown(event, onKey));
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        onReturn();
+      }
+    });
   }
 
   showMode(mode) {

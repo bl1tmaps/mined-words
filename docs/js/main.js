@@ -30,6 +30,7 @@ class Game {
       onContinue: () => this.#continue(),
       onShare: () => this.#share(),
       onModeChange: (mode) => this.#changeMode(mode),
+      onReturn: () => this.#checkForNewDay(),
     });
     this.#changeMode(Mode.DAILY);
   }
@@ -38,11 +39,17 @@ class Game {
     return this.#mode === Mode.DAILY ? this.#dailyRun : this.#endlessRun;
   }
 
+  /** The page may have been left open since an earlier day. */
+  #checkForNewDay() {
+    if (this.#mode === Mode.DAILY && this.#dailyRun.day !== dayNumber()) {
+      this.#changeMode(Mode.DAILY);
+    }
+  }
+
   #changeMode(mode) {
     if (this.#isBusy) {
       return;
     }
-    // The page may have been left open since an earlier day.
     if (mode === Mode.DAILY && this.#dailyRun.day !== dayNumber()) {
       this.#dailyRun = new DailyRun(this.#words.answers);
     }
