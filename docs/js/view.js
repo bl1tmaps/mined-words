@@ -45,6 +45,7 @@ async function animationsFinished(element) {
 
 export class View {
   #board = byId("board");
+  #boardScroller = byId("board-scroller");
   #keyboard = byId("keyboard");
   #message = byId("message");
   #result = byId("result");
@@ -100,7 +101,8 @@ export class View {
     }
     this.#board.append(this.#activeRow);
     this.showDraft("");
-    this.#activeRow.scrollIntoView({ block: "end" });
+    // Unlike scrollIntoView, this can't also scroll the page and move the keyboard.
+    this.#boardScroller.scrollTop = this.#boardScroller.scrollHeight;
   }
 
   showDraft(draft) {

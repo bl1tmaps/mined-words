@@ -11,6 +11,8 @@
   --absent: #3b4252;
   --mine: #0b0d12;
   --key: #697389;
+  --key-height: clamp(2rem, 8vh, 3.3rem);
+  --key-gap: 0.4rem;
   --flip-time: 400ms;
   --flip-stagger: 130ms;
 }
@@ -24,10 +26,13 @@
   display: none !important;
 }
 
+/* Pinned to the visible screen, so mobile toolbars can't push the keyboard off it */
 body {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   overflow: hidden;
   background: var(--background);
   color: var(--text);
@@ -170,11 +175,12 @@ main {
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 
 .board {
   --gap: 0.35rem;
-  --tile-size: min(3.75rem, calc((100vw - 1.5rem) / var(--length, 5) - var(--gap)));
+  --tile-size: min(var(--tile-limit, 3.75rem), calc((100vw - 1.5rem) / var(--length, 5) - var(--gap)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -185,7 +191,6 @@ main {
 .row {
   display: flex;
   gap: var(--gap);
-  scroll-margin: 1rem;
 }
 
 .tile {
@@ -291,6 +296,11 @@ main {
 
 /* Message and controls */
 
+.panel {
+  flex: none;
+  padding: 0 0.4rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
 .message {
   min-height: 2.5rem;
   padding: 0.5rem 1rem;
@@ -300,13 +310,12 @@ main {
 
 .controls {
   display: grid;
-  min-height: 11.5rem;
-  padding: 0 0.4rem 0.75rem;
+  min-height: calc(3 * var(--key-height) + 2 * var(--key-gap));
 }
 
 .keyboard {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--key-gap);
   width: min(100%, 34rem);
   margin: 0 auto;
 }
@@ -319,6 +328,7 @@ main {
 
 .key {
   flex: 0 1 3rem;
+  height: var(--key-height);
   min-width: 0;
   padding: 0;
   border-radius: 0.35rem;
@@ -448,4 +458,32 @@ dialog > * + * {
   h1 .mine { display: none; }
   .stats { gap: 0.6rem; }
   .key.wide { font-size: 0.65rem; }
+}
+
+/* Phones and small tablets: the controls float over the page as a panel */
+@media (max-width: 48rem), (max-height: 30rem) {
+  .panel {
+    z-index: 1;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--surface);
+    box-shadow: 0 -0.25rem 1.25rem rgb(0 0 0 / 45%);
+  }
+}
+
+/* Short screens: save height for the board */
+@media (max-height: 30rem) {
+  header { padding-block: 0.3rem; }
+  .modes { margin-top: 0.3rem; }
+  .board { --tile-limit: 2.75rem; padding-block: 0.5rem; }
+  .message { min-height: 0; padding-block: 0.3rem; }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .modes {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 0.3rem);
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
 }
